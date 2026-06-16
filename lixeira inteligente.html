@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lixeira Inteligente com IA - Simulador</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+        }
+        .display-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Efeito de metal escovado para o corpo da lixeira */
+        .smart-bin {
+            background: linear-gradient(145deg, #e2e8f0, #cbd5e1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 2px 2px 5px #fff, inset -2px -2px 5px #94a3b8;
+        }
+        /* Efeito translúcido para as portas dos compartimentos */
+        .glass-door {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+        /* LEDs de indicação física */
+        .led-glow {
+            transition: all 0.4s ease;
+        }
+        .led-active-reciclavel {
+            background-color: #3b82f6 !important;
+            box-shadow: 0 0 15px #3b82f6, 0 0 30px #3b82f6;
+        }
+        .led-active-organico {
+            background-color: #f59e0b !important;
+            box-shadow: 0 0 15px #f59e0b, 0 0 30px #f59e0b;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-center p-4 md:p-8">
+
+    <header class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-500 flex items-center justify-center gap-3">
+            <i class="fa-solid fa-robot"></i> Lixeira Inteligente com IA
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">Simulador de Funcionamento e Triagem Automatizada</p>
+    </header>
+
+    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <div class="lg:col-span-4 bg-slate-800/90 border border-slate-700 p-6 rounded-2xl shadow-xl">
+            <h2 class="text-lg font-semibold mb-4 text-emerald-400 flex items-center gap-2">
+                <i class="fa-solid fa-hand-holding-hand"></i> Escolha o Resíduo
+            </h2>
+            
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="acionarMaquina('garrafa', 'reciclavel')" class="flex items-center gap-3 p-3 bg-slate-700/50 hover:bg-blue-600/30 border border-slate-600 hover:border-blue-500 rounded-xl transition text-left group">
+                        <i class="fa-solid fa-bottle-water text-xl text-blue-400 group-hover:scale-110 transition w-6 text-center"></i>
+                        <div>
+                            <span class="block text-sm font-semibold">Garrafa PET</span>
+                            <span class="block text-[11px] text-slate-400">Material Reciclável</span>
+                        </div>
+                    </button>
+                    
+                    <button onclick="acionarMaquina('lata', 'reciclavel')" class="flex items-center gap-3 p-3 bg-slate-700/50 hover:bg-blue-600/30 border border-slate-600 hover:border-blue-500 rounded-xl transition text-left group">
+                        <i class="fa-solid fa-prescription-bottle text-xl text-blue-400 group-hover:scale-110 transition w-6 text-center"></i>
+                        <div>
+                            <span class="block text-sm font-semibold">Lata de Alumínio</span>
+                            <span class="block text-[11px] text-slate-400">Material Reciclável</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="acionarMaquina('maca', 'organico')" class="flex items-center gap-3 p-3 bg-slate-700/50 hover:bg-amber-600/30 border border-slate-600 hover:border-amber-500 rounded-xl transition text-left group">
+                        <i class="fa-solid fa-apple-whole text-xl text-amber-500 group-hover:scale-110 transition w-6 text-center"></i>
+                        <div>
+                            <span class="block text-sm font-semibold">Resto de Maçã</span>
+                            <span class="block text-[11px] text-slate-400">Material Orgânico</span>
+                        </div>
+                    </button>
+                    
+                    <button onclick="acionarMaquina('banana', 'organico')" class="flex items-center gap-3 p-3 bg-slate-700/50 hover:bg-amber-600/30 border border-slate-600 hover:border-amber-500 rounded-xl transition text-left group">
+                        <i class="fa-solid fa-banana text-xl text-amber-500 group-hover:scale-110 transition w-6 text-center"></i>
+                        <div>
+                            <span class="block text-sm font-semibold">Casca de Banana</span>
+                            <span class="block text-[11px] text-slate-400">Material Orgânico</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-slate-900 rounded-xl p-4 border border-slate-800">
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-2">Visão da Câmera IA</span>
+                <div class="h-28 bg-black rounded-lg flex flex-col items-center justify-center text-center p-2 relative overflow-hidden border border-slate-800">
+                    <div id="scanner-line" class="absolute inset-x-0 top-0 h-0.5 bg-emerald-500 shadow-[0_0_10px_#10b981] hidden"></div>
+                    
+                    <div id="camera-idle" class="flex flex-col items-center text-slate-600">
+                        <i class="fa-solid fa-video text-xl mb-1"></i>
+                        <span class="text-xs">Aguardando objeto...</span>
+                    </div>
+                    <div id="camera-scanning" class="hidden flex flex-col items-center">
+                        <i id="camera-item-icon" class="text-2xl mb-1"></i>
+                        <span id="camera-item-name" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Identificando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col items-center w-full">
+            
+            <div class="smart-bin w-full max-w-xl rounded-3xl p-6 text-slate-800 flex flex-col gap-4 border-b-8 border-slate-400 shadow-2xl">
+                
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    
+                    <div class="col-span-7 bg-slate-300 rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-400 shadow-inner">
+                        <div class="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center border-4 border-slate-400 shadow-md">
+                            <div class="w-3 h-3 rounded-full bg-blue-600 border flex items-center justify-center">
+                                <div class="w-1 h-1 rounded-full bg-white"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full bg-slate-800 h-14 rounded-xl mt-3 border-2 border-slate-400 shadow-inner relative overflow-hidden">
+                            <div id="shutter-left" class="absolute left-0 top-0 bottom-0 w-1/2 bg-slate-600 border-r border-slate-500 transition-transform duration-500"></div>
+                            <div id="shutter-right" class="absolute right-0 top-0 bottom-0 w-1/2 bg-slate-600 border-l border-slate-500 transition-transform duration-500"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-xs text-slate-400 font-medium tracking-wide">Abertura de Descarte</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-5 bg-zinc-950 border-4 border-zinc-800 rounded-2xl p-3 h-36 flex flex-col justify-between shadow-2xl text-emerald-400 display-font">
+                        <div class="text-[9px] uppercase text-zinc-600 tracking-wider flex justify-between items-center">
+                            <span>Status Sistema</span>
+                            <i class="fa-solid fa-circle text-emerald-500 animate-pulse text-[7px]"></i>
+                        </div>
+                        
+                        <div id="screen-content" class="text-center my-auto flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-arrow-left text-lg mb-1 text-zinc-500 animate-pulse"></i>
+                            <p class="text-[10px] text-zinc-400 font-sans leading-tight">Aproxime o lixo da câmera para iniciar.</p>
+                        </div>
+
+                        <div id="screen-qrcode" class="hidden flex-col items-center justify-center text-center h-full">
+                            <span class="text-[9px] text-emerald-400 font-sans mb-1 font-bold uppercase tracking-wider">Pontos Liberados</span>
+                            <div class="bg-white p-1 rounded shadow-md">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=LixeiraInteligenteComIA_PontosAcumulados" alt="QR Code App" class="w-14 h-14">
+                            </div>
+                            <span class="text-[8px] text-zinc-500 font-sans mt-1">Escaneie o app</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full bg-slate-300 rounded-xl p-2 flex justify-around items-center border border-slate-400">
+                    <div id="led-reciclavel" class="led-glow w-4 h-4 rounded-full bg-slate-400 border border-slate-500"></div>
+                    <div class="text-[10px] uppercase font-bold text-slate-500 tracking-widest">
+                        Atuador de Separação Interna
+                    </div>
+                    <div id="led-organico" class="led-glow w-4 h-4 rounded-full bg-slate-400 border border-slate-500"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    
+                    <div id="comp-reciclavel" class="glass-door rounded-2xl p-4 flex flex-col items-center justify-between min-h-[200px] transition-all duration-300 relative">
+                        <span class="absolute top-2 left-2 bg-blue-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Reciclável</span>
+                        <div class="text-center mt-6">
+                            <i class="fa-solid fa-recycle text-4xl text-blue-600/70 mb-2"></i>
+                            <h3 class="font-bold text-slate-700 uppercase tracking-wider text-xs">Materiais Secos</h3>
+                        </div>
+                        <div class="w-full flex justify-center gap-2 text-slate-400/50 text-lg pt-2 border-t border-slate-400/20">
+                            <i class="fa-solid fa-bottle-water"></i>
+                            <i class="fa-solid fa-prescription-bottle"></i>
+                        </div>
+                    </div>
+
+                    <div id="comp-organico" class="glass-door rounded-2xl p-4 flex flex-col items-center justify-between min-h-[200px] transition-all duration-300 relative">
+                        <span class="absolute top-2 right-2 bg-amber-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Orgânico</span>
+                        <div class="text-center mt-6">
+                            <i class="fa-solid fa-seedling text-4xl text-amber-700/70 mb-2"></i>
+                            <h3 class="font-bold text-slate-700 uppercase tracking-wider text-xs">Materiais Úmidos</h3>
+                        </div>
+                        <div class="w-full flex justify-center gap-2 text-slate-400/50 text-lg pt-2 border-t border-slate-400/20">
+                            <i class="fa-solid fa-apple-whole"></i>
+                            <i class="fa-solid fa-lemon"></i>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <button onclick="resetarMaquina()" class="mt-4 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs transition flex items-center gap-2 shadow">
+                <i class="fa-solid fa-rotate-right"></i> Resetar Operação
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        const infoLixo = {
+            garrafa: { name: "Garrafa PET", icon: "fa-bottle-water", color: "text-blue-400" },
+            lata: { name: "Lata de Alumínio", icon: "fa-prescription-bottle", color: "text-blue-400" },
+            maca: { name: "Resto de Maçã", icon: "fa-apple-whole", color: "text-amber-500" },
+            banana: { name: "Casca de Banana", icon: "fa-banana", color: "text-amber-500" }
+        };
+
+        let maquinaRodando = false;
+
+        function acionarMaquina(itemKey, categoria) {
+            if (maquinaRodando) return; 
+            maquinaRodando = true;
+
+            limparVisual();
+            const resíduo = infoLixo[itemKey];
+
+            // 1. ATIVA ESCANEAMENTO DA CÂMERA
+            document.getElementById('camera-idle').classList.add('hidden');
+            const linhaScanner = document.getElementById('scanner-line');
+            linhaScanner.classList.remove('hidden');
+            linhaScanner.classList.add('animate-bounce');
+
+            const cameraScanning = document.getElementById('camera-scanning');
+            const iconCâmera = document.getElementById('camera-item-icon');
+            const nomeCâmera = document.getElementById('camera-item-name');
+
+            iconCâmera.className = `fa-solid ${resíduo.icon} ${resíduo.color}`;
+            nomeCâmera.innerText = "Analisando...";
+            cameraScanning.classList.remove('hidden');
+
+            document.getElementById('screen-content').innerHTML = `
+                <i class="fa-solid fa-arrows-spin text-lg animate-spin text-blue-400"></i>
+                <p class="text-[11px] text-blue-300 mt-1">Processando IA...</p>
+            `;
+
+            // 2. DETECÇÃO DA IA E ACIONAMENTO DO ATUADOR (Após 1.2 segundos)
+            setTimeout(() => {
+                linhaScanner.classList.remove('animate-bounce');
+                linhaScanner.classList.add('hidden');
+                nomeCâmera.innerText = resíduo.name;
+
+                if(categoria === 'reciclavel') {
+                    document.getElementById('led-reciclavel').classList.add('led-active-reciclavel');
+                    document.getElementById('comp-reciclavel').classList.add('bg-blue-950/40', 'border-blue-500', 'scale-[1.01]');
+                    document.getElementById('screen-content').innerHTML = `
+                        <i class="fa-solid fa-check-double text-lg text-blue-400"></i>
+                        <p class="text-[11px] text-blue-300 font-bold mt-1">RECICLÁVEL</p>
+                        <p class="text-[8px] text-zinc-400 font-sans">Liberando compartimento</p>
+                    `;
+                } else {
+                    document.getElementById('led-organico').classList.add('led-active-organico');
+                    document.getElementById('comp-organico').classList.add('bg-amber-950/40', 'border-amber-500', 'scale-[1.01]');
+                    document.getElementById('screen-content').innerHTML = `
+                        <i class="fa-solid fa-check-double text-lg text-amber-500"></i>
+                        <p class="text-[11px] text-amber-400 font-bold mt-1">ORGÂNICO</p>
+                        <p class="text-[8px] text-zinc-400 font-sans">Liberando compartimento</p>
+                    `;
+                }
+            }, 1200);
+
+            // 3. ABERTURA DA COMPORTA FÍSICA PARA DEPÓSITO (Após 2.5 segundos)
+            setTimeout(() => {
+                document.getElementById('shutter-left').style.transform = 'translateX(-100%)';
+                document.getElementById('shutter-right').style.transform = 'translateX(100%)';
+                
+                document.getElementById('screen-content').innerHTML = `
+                    <i class="fa-solid fa-door-open text-lg text-emerald-400 animate-pulse"></i>
+                    <p class="text-[11px] text-emerald-300 font-bold mt-1">DEPÓSITO LIBERADO</p>
+                    <p class="text-[8px] text-zinc-400 font-sans">Insira o objeto</p>
+                `;
+            }, 2500);
+
+            // 4. FECHAMENTO DA COMPORTA E LIBERAÇÃO DO QR CODE DE PONTOS (Após 4.8 segundos)
+            setTimeout(() => {
+                document.getElementById('shutter-left').style.transform = 'translateX(0)';
+                document.getElementById('shutter-right').style.transform = 'translateX(0)';
+
+                document.getElementById('screen-content').classList.add('hidden');
+                document.getElementById('screen-qrcode').classList.remove('hidden');
+                document.getElementById('screen-qrcode').classList.add('flex');
+
+                maquinaRodando = false; 
+            }, 4800);
+        }
+
+        function limparVisual() {
+            document.getElementById('led-reciclavel').className = 'led-glow w-4 h-4 rounded-full bg-slate-400 border border-slate-500';
+            document.getElementById('led-organico').className = 'led-glow w-4 h-4 rounded-full bg-slate-400 border border-slate-500';
+            
+            document.getElementById('comp-reciclavel').className = 'glass-door rounded-2xl p-4 flex flex-col items-center justify-between min-h-[200px] transition-all duration-300 relative';
+            document.getElementById('comp-organico').className = 'glass-door rounded-2xl p-4 flex flex-col items-center justify-between min-h-[200px] transition-all duration-300 relative';
+
+            document.getElementById('screen-content').classList.remove('hidden');
+            document.getElementById('screen-qrcode').classList.add('hidden');
+            document.getElementById('screen-qrcode').classList.remove('flex');
+        }
+
+        function resetarMaquina() {
+            if (maquinaRodando) return;
+            limparVisual();
+            
+            document.getElementById('camera-idle').classList.remove('hidden');
+            document.getElementById('camera-scanning').classList.add('hidden');
+            document.getElementById('scanner-line').classList.add('hidden');
+
+            document.getElementById('screen-content').innerHTML = `
+                <i class="fa-solid fa-arrow-left text-lg mb-1 text-zinc-500 animate-pulse"></i>
+                <p class="text-[10px] text-zinc-400 font-sans leading-tight">Aproxime o lixo da câmera para iniciar.</p>
+            `;
+        }
+    </script>
+</body>
+</html>
